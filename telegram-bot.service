@@ -1,0 +1,22 @@
+[Unit]
+Description=Telegram Scheduled Poster Bot
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/path/to/telegram-bot
+Environment="NODE_ENV=production"
+ExecStart=/usr/bin/node /path/to/telegram-bot/bot.js
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Security settings (optional but recommended)
+# NoNewPrivileges=true
+# PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+

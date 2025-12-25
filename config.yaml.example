@@ -1,0 +1,75 @@
+# Telegram Scheduled Poster Bot Configuration
+# Copy this file to config.yaml and update with your settings
+
+telegram:
+  # Bot token from BotFather (or use ENV:TELEGRAM_BOT_TOKEN to read from environment)
+  bot_token: "ENV:TELEGRAM_BOT_TOKEN"
+  
+  # Admin user IDs (Telegram user IDs - only these users can use admin commands)
+  admin_user_ids:
+    - 123456789  # Replace with your Telegram user ID
+    # - 987654321  # Add more admin IDs as needed
+
+  # Optional: Proxy configuration (for countries where Telegram is blocked)
+  # proxy_url: "socks5://127.0.0.1:1080"
+  # proxy_url: "http://proxy-server.com:8080"
+
+# Groups configuration
+groups:
+  - name: "Main Group"
+    chat_id: -1001234567890  # Replace with your actual group chat ID (negative number)
+    # Note: To get chat_id, add bot to group and use /ping command
+  
+  - name: "Secondary Group"
+    chat_id: -1009876543210  # Replace with your actual group chat ID
+  # Add more groups as needed
+
+# Message templates
+messages:
+  - id: "promo_1"
+    text: "Hello everyone! This is our daily update. Today is {date}."
+  
+  - id: "promo_2"
+    text: "Don't forget to check our website today: https://example.com\nTime: {time}"
+  
+  - id: "promo_3"
+    text: "Weekly reminder: Stay updated with our latest news!"
+  # Add more messages as needed
+
+# Scheduling configuration
+schedules:
+  # Example 1: Daily post at 9:00 AM
+  - id: "daily_main"
+    enabled: true
+    cron: "0 9 * * *"  # Every day at 09:00 (server timezone)
+    groups: ["Main Group"]
+    messages: ["promo_1", "promo_2"]
+    order: "round_robin"  # Options: "round_robin", "random", "fixed" (use first message only)
+  
+  # Example 2: Hourly post
+  - id: "hourly_secondary"
+    enabled: false  # Disabled by default
+    interval_minutes: 60  # Alternative to cron: every 60 minutes
+    groups: ["Secondary Group"]
+    messages: ["promo_1"]
+    order: "fixed"
+  
+  # Example 3: Weekly post (every Monday at 10:00)
+  - id: "weekly_reminder"
+    enabled: true
+    cron: "0 10 * * 1"  # Every Monday at 10:00
+    groups: ["Main Group"]
+    messages: ["promo_3"]
+    order: "fixed"
+
+# Logging configuration
+logging:
+  level: "info"  # Options: "debug", "info", "warn", "error"
+  file: "logs/telegram-bot.log"  # Log file path (directory will be created automatically)
+  console: true  # Also log to console
+
+# Retry configuration
+retry:
+  max_attempts: 3  # Number of retry attempts on failure
+  delay_seconds: 5  # Delay between retries in seconds
+

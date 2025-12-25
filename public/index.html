@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Bot Control Panel</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1>🤖 Bot Control</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-link active" data-page="dashboard">
+                <span class="icon">📊</span> Dashboard
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="messages">
+                <span class="icon">💬</span> Messages
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="schedules">
+                <span class="icon">⏰</span> Schedules
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="groups">
+                <span class="icon">👥</span> Groups
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="settings">
+                <span class="icon">⚙️</span> Settings
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="logs">
+                <span class="icon">📋</span> Logs
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Loading...</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <button class="btn btn-primary" id="refreshBtn">🔄 Refresh</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🤖</div>
+                    <div class="stat-info">
+                        <h3>Bot Status</h3>
+                        <p class="stat-value" id="botStatus">Loading...</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3>Groups</h3>
+                        <p class="stat-value" id="groupsCount">-</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-info">
+                        <h3>Messages</h3>
+                        <p class="stat-value" id="messagesCount">-</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏰</div>
+                    <div class="stat-info">
+                        <h3>Active Schedules</h3>
+                        <p class="stat-value" id="schedulesCount">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Quick Actions</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-success" id="postNowBtn">📤 Post Now</button>
+                    <button class="btn btn-secondary" id="restartBtn">🔄 Restart Bot</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Bot Information</h3>
+                <div id="botInfo" class="info-grid">
+                    <div><strong>Username:</strong> <span id="botUsername">-</span></div>
+                    <div><strong>Name:</strong> <span id="botName">-</span></div>
+                    <div><strong>Active Cron Jobs:</strong> <span id="cronJobs">-</span></div>
+                    <div><strong>Active Intervals:</strong> <span id="intervalJobs">-</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages Page -->
+        <div id="messages" class="page">
+            <div class="page-header">
+                <h2>Message Templates</h2>
+                <button class="btn btn-primary" id="addMessageBtn">➕ Add Message</button>
+            </div>
+
+            <div class="card">
+                <div id="messagesList" class="list-container">
+                    <!-- Messages will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedules Page -->
+        <div id="schedules" class="page">
+            <div class="page-header">
+                <h2>Scheduled Posts</h2>
+                <button class="btn btn-primary" id="addScheduleBtn">➕ Add Schedule</button>
+            </div>
+
+            <div class="card">
+                <div id="schedulesList" class="list-container">
+                    <!-- Schedules will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Groups Page -->
+        <div id="groups" class="page">
+            <div class="page-header">
+                <h2>Telegram Groups</h2>
+                <button class="btn btn-primary" id="addGroupBtn">➕ Add Group</button>
+            </div>
+
+            <div class="card">
+                <div id="groupsList" class="list-container">
+                    <!-- Groups will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings" class="page">
+            <div class="page-header">
+                <h2>Settings</h2>
+            </div>
+
+            <div class="card">
+                <h3>Bot Configuration</h3>
+                <form id="settingsForm">
+                    <div class="form-group">
+                        <label>Bot Token</label>
+                        <input type="password" id="botToken" class="form-control" placeholder="Enter bot token">
+                        <small class="form-text">Get this from @BotFather on Telegram</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Admin User IDs</label>
+                        <textarea id="adminIds" class="form-control" rows="3" placeholder="One ID per line, e.g.:&#10;123456789&#10;987654321"></textarea>
+                        <small class="form-text">Your Telegram user ID (get from @userinfobot)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Proxy URL (Optional)</label>
+                        <input type="text" id="proxyUrl" class="form-control" placeholder="socks5://127.0.0.1:1080">
+                        <small class="form-text">Only needed if Telegram is blocked in your country</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 Save Settings</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Logging Configuration</h3>
+                <form id="loggingForm">
+                    <div class="form-group">
+                        <label>Log Level</label>
+                        <select id="logLevel" class="form-control">
+                            <option value="debug">Debug</option>
+                            <option value="info" selected>Info</option>
+                            <option value="warn">Warn</option>
+                            <option value="error">Error</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Log File Path</label>
+                        <input type="text" id="logFile" class="form-control" value="logs/telegram-bot.log">
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 Save Logging Settings</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Retry Configuration</h3>
+                <form id="retryForm">
+                    <div class="form-group">
+                        <label>Max Retry Attempts</label>
+                        <input type="number" id="maxAttempts" class="form-control" value="3" min="1" max="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Retry Delay (seconds)</label>
+                        <input type="number" id="delaySeconds" class="form-control" value="5" min="1" max="60">
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 Save Retry Settings</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Logs Page -->
+        <div id="logs" class="page">
+            <div class="page-header">
+                <h2>Logs</h2>
+                <button class="btn btn-secondary" id="refreshLogsBtn">🔄 Refresh</button>
+            </div>
+
+            <div class="card">
+                <div class="logs-container" id="logsContainer">
+                    <!-- Logs will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Message Modal -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="messageModalTitle">Add Message</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="messageForm">
+                    <div class="form-group">
+                        <label>Message ID</label>
+                        <input type="text" id="messageId" class="form-control" placeholder="e.g., greeting" required>
+                        <small class="form-text">Unique identifier (letters, numbers, underscores)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Message Text</label>
+                        <textarea id="messageText" class="form-control" rows="5" placeholder="Enter your message..." required></textarea>
+                        <small class="form-text">Use {date}, {time}, {datetime} for dynamic values</small>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">💾 Save Message</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="scheduleModalTitle">Add Schedule</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="scheduleForm">
+                    <div class="form-group">
+                        <label>Schedule ID</label>
+                        <input type="text" id="scheduleId" class="form-control" placeholder="e.g., daily_morning" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="scheduleEnabled" checked> Enabled
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>Schedule Type</label>
+                        <select id="scheduleType" class="form-control">
+                            <option value="cron">Cron Expression (Recommended)</option>
+                            <option value="interval">Interval (Every X minutes)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="cronGroup">
+                        <label>Cron Expression</label>
+                        <input type="text" id="cronExpression" class="form-control" placeholder="0 9 * * *" value="0 9 * * *">
+                        <small class="form-text">
+                            Format: minute hour day month weekday<br>
+                            Examples: <code>0 9 * * *</code> (9 AM daily), <code>0 10 * * 1</code> (Mon 10 AM)
+                        </small>
+                    </div>
+                    <div class="form-group" id="intervalGroup" style="display:none;">
+                        <label>Interval (minutes)</label>
+                        <input type="number" id="intervalMinutes" class="form-control" value="60" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Target Groups</label>
+                        <select id="scheduleGroups" class="form-control" multiple required>
+                            <!-- Groups will be populated -->
+                        </select>
+                        <small class="form-text">Hold Ctrl/Cmd to select multiple</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Messages</label>
+                        <select id="scheduleMessages" class="form-control" multiple required>
+                            <!-- Messages will be populated -->
+                        </select>
+                        <small class="form-text">Hold Ctrl/Cmd to select multiple</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Message Order</label>
+                        <select id="messageOrder" class="form-control">
+                            <option value="round_robin">Round Robin (cycle through)</option>
+                            <option value="random">Random</option>
+                            <option value="fixed">Fixed (always first)</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">💾 Save Schedule</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Modal -->
+    <div id="groupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="groupModalTitle">Add Group</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="groupForm">
+                    <div class="form-group">
+                        <label>Group Name</label>
+                        <input type="text" id="groupName" class="form-control" placeholder="e.g., Main Group" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Chat ID</label>
+                        <input type="text" id="groupChatId" class="form-control" placeholder="-1001234567890" required>
+                        <small class="form-text">
+                            To get Chat ID: Add bot to group, send /ping, check logs or ask admin
+                        </small>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">💾 Save Group</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
